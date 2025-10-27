@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracker.js Example</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .product {
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .view-btn { background: #4CAF50; color: white; }
+        .cart-btn { background: #2196F3; color: white; }
+        .buy-btn { background: #f44336; color: white; }
+        .info {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎯 Tracker.js Usage Example</h1>
+    
+    <div class="info">
+        <h3>Method 1: Manual Tracking</h3>
+        <p>Click buttons below to manually track events</p>
+    </div>
+
+    <div class="product">
+        <h2>Wireless Headphones</h2>
+        <p>Price: $299.99 | Category: Electronics</p>
+        <button class="view-btn" onclick="manualTrack('view', 'prod-001')">👁️ View Product</button>
+        <button class="cart-btn" onclick="manualTrack('cart', 'prod-001')">🛒 Add to Cart</button>
+        <button class="buy-btn" onclick="manualTrack('purchase', 'prod-001')">💳 Purchase</button>
+    </div>
+
+    <div class="info">
+        <h3>Method 2: Auto-Tracking with Data Attributes</h3>
+        <p>Uses data-* attributes for automatic tracking</p>
+    </div>
+
+    <div class="product" 
+         data-product-id="prod-002" 
+         data-price="399.99" 
+         data-category="electronics">
+        <h2>Smart Watch</h2>
+        <p>Price: $399.99 | Category: Electronics</p>
+        <button class="view-btn" 
+                data-track-action="view" 
+                data-product-id="prod-002" 
+                data-price="399.99" 
+                data-category="electronics">
+            👁️ View Product
+        </button>
+        <button class="cart-btn" 
+                data-track-action="add_to_cart" 
+                data-product-id="prod-002" 
+                data-price="399.99" 
+                data-category="electronics">
+            🛒 Add to Cart
+        </button>
+        <button class="buy-btn" 
+                data-track-action="purchase" 
+                data-product-id="prod-002" 
+                data-price="399.99" 
+                data-category="electronics">
+            💳 Purchase
+        </button>
+    </div>
+
+    <div class="info">
+        <h3>📊 Check Console</h3>
+        <p>Open browser console (F12) to see tracking logs</p>
+        <p>Events are being sent to: <code>http://localhost:3000/track</code></p>
+    </div>
+
+    <!-- Include the tracker -->
+    <script src="tracker.js"></script>
+
+    <script>
+        // Initialize tracker with debug mode
+        const tracker = new HerdTracker('http://localhost:3000/track', {
+            debug: true, // Enable console logging
+            useBeacon: true // Use sendBeacon for reliability
+        });
+
+        // Initialize auto-tracker for data-attribute based tracking
+        const autoTracker = new AutoTracker(tracker, {
+            trackClicks: true,
+            trackPageViews: true,
+            productSelector: '[data-product-id]'
+        });
+
+        // Manual tracking function
+        function manualTrack(action, productId) {
+            const data = {
+                price: 299.99,
+                category: 'electronics',
+                metadata: {
+                    page: 'example-page',
+                    source: 'manual-button'
+                }
+            };
+
+            switch(action) {
+                case 'view':
+                    tracker.trackView(productId, data);
+                    break;
+                case 'cart':
+                    tracker.trackAddToCart(productId, data);
+                    break;
+                case 'purchase':
+                    tracker.trackPurchase(productId, data);
+                    break;
+            }
+
+            console.log(`✅ Tracked ${action} for ${productId}`);
+        }
+
+        // Example: Track batch events
+        function trackBatchExample() {
+            const events = [
+                { event_type: 'view_product', product_id: 'prod-003', price: 79.99 },
+                { event_type: 'view_product', product_id: 'prod-004', price: 149.99 },
+                { event_type: 'add_to_cart', product_id: 'prod-003', price: 79.99 }
+            ];
+
+            tracker.trackBatch(events);
+            console.log('✅ Batch events tracked');
+        }
+
+        // Log tracker info
+        console.log('🎯 Herd Tracker initialized');
+        console.log('User ID:', tracker.getUserId());
+        console.log('Session ID:', tracker.getSessionId());
+    </script>
+</body>
+</html>
